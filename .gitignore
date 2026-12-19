@@ -1,0 +1,44 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Lakehouse & DuckDB / Parquet artifacts
+.lakehouse/
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables & secrets
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*secret*
+
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local test, temporary & runtime directories
+tmp/
+temp/
+.tmp/
+.temp/
+test_output/
+benchmark_out/
+*.log
