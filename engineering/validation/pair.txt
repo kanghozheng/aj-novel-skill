@@ -1,0 +1,7 @@
+md {'未确认': 3, '大纲': 1, '辅助资料': 1, '正文': 5}
+txt {'辅助资料': 1, '大纲': 1, '未确认': 3, '正文': 5}
+短稿.md both gates 1
+第六章.md both gates 0
+simulated approval, partial commit rejected, resumed once
+revision {'辅助资料': 1, '大纲': 1, '未确认': 3, '正文': 6}
+['modified', 'unchanged', 'unchanged', 'unchanged', 'unchanged', 'added'] original hashes preserved

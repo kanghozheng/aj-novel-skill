@@ -1,0 +1,2 @@
+同步完成，共 127 条切片
+3471 209 {'A': {'tokens': 31239, 'hits': 7, 'miss': [5, 9], 'median_ms': 0.713, 'unmatched_ratio': 0.9924, 'bad': 0}, 'B': {'tokens': 22365, 'hits': 4, 'miss': [2, 5, 6, 7, 9], 'median_ms': 0.1408, 'unmatched_ratio': 0.99383, 'bad': 0}, 'C': {'tokens': 1304, 'hits': 8, 'miss': [6], 'median_ms': 56.3296, 'unmatched_ratio': 0.52381, 'bad': 0}, 'D': {'tokens': 1547, 'hits': 8, 'miss': [6], 'median_ms': 55.9736, 'unmatched_ratio': 0.61538, 'bad': 0}}
