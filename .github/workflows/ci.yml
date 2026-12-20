@@ -1,0 +1,52 @@
+name: Synthetic verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m compileall -q scripts
+      - run: python -m ruff check tests benchmarks
+      - run: python -m ruff format --check tests benchmarks
+      - run: python -m pytest tests -q -ra --cov=scripts --cov-report=term-missing
+      - run: python -m benchmarks.context --verify
+
+  paired:
+    name: Public importer replay on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kanghozheng/aj-novel-importer
+          ref: 397aee7b2cde09d63897b463e5e53340d79b8dfa
+          path: paired-importer
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the two public projects
+        run: python -m pip install -r requirements-dev.txt ./paired-importer
+      - name: Replay import, interrupted writeback and revision
+        run: python -c "import subprocess, sys; subprocess.run([sys.executable, '-m', 'benchmarks.pair', '--python', sys.executable], check=True)"
