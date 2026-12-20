@@ -158,9 +158,16 @@ def main(path):
         print('不通过：')
         for f in fail:
             print('  ✗', f)
+        raise SystemExit(1)
     else:
         print('通过')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("chapter")
+    try:
+        main(parser.parse_args().chapter)
+    except (OSError, UnicodeError) as exc:
+        parser.error(str(exc))

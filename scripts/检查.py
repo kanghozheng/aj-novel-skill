@@ -42,7 +42,7 @@ def 数含标点(文本: str) -> int:
 def 定位项目根(章节路径: Path) -> Path | None:
     当前 = 章节路径.resolve().parent
     for _ in range(4):
-        if (当前 / "01-项目状态.md").is_file() or (当前 / "00-写作规则.md").is_file():
+        if (当前 / "00-写作规则.md").is_file():
             return 当前
         if 当前.parent == 当前:
             break
@@ -152,7 +152,7 @@ def main(章节文件: str, 大纲文件: str | None = None) -> None:
     章节路径 = Path(章节文件)
     if not 章节路径.is_file():
         print(f"找不到章节文件：{章节路径}")
-        sys.exit(1)
+        sys.exit(2)
 
     全文 = 读文本(章节路径)
     待确认切分 = re.split(r"\n#+\s*待确认事项\b|\n\*\*待确认事项\*\*", 全文, maxsplit=1)
@@ -172,9 +172,9 @@ def main(章节文件: str, 大纲文件: str | None = None) -> None:
     if 目标区间:
         下限, 上限 = 目标区间
         print(f"  本书目标：{下限}—{上限} 字（含标点，读自 00-写作规则.md）")
-        if 含标点数 < int(下限 * 0.75):
+        if 含标点数 < 下限:
             print(f"  ⚠ 字数明显偏少：本书目标 {下限}—{上限} 字（含标点），当前仅 {含标点数} 字，检查重头戏是否未展开就草草收笔。")
-        elif 含标点数 > int(上限 * 1.20):
+        elif 含标点数 > 上限:
             print(f"  ⚠ 字数明显超标：本书目标 {下限}—{上限} 字（含标点），当前已达 {含标点数} 字，看有没有多余的过场或重复解释；不为压字数砍重头戏，也不把随戏带出的背景挪到开头。")
     else:
         print("  没读到本书目标字数：00-写作规则.md 里找不到写着每章字数的那一行，字数只统计、不比对。")
@@ -224,6 +224,12 @@ def main(章节文件: str, 大纲文件: str | None = None) -> None:
             print("  " + 行)
 
 
+    if not 目标区间:
+        raise SystemExit(3)
+    if not 下限 <= 含标点数 <= 上限 or 命中脏词 or 加粗数:
+        raise SystemExit(1)
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
@@ -231,4 +237,7 @@ if __name__ == "__main__":
     解析器.add_argument("章节文件", help="初稿或候选正文路径")
     解析器.add_argument("大纲文件", nargs="?", help="可选：04-大纲.md 路径")
     参数 = 解析器.parse_args()
-    main(参数.章节文件, 参数.大纲文件)
+    try:
+        main(参数.章节文件, 参数.大纲文件)
+    except (OSError, UnicodeError) as exc:
+        解析器.error(str(exc))
